@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Tebak Bendera · Tantangan Sejati</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0a0a, #030303);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 16px;
+        }
+
+        .game-card {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(17, 17, 17, 0.95);
+            backdrop-filter: blur(3px);
+            border-radius: 56px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 28px 24px 36px;
+            box-shadow: 0 30px 45px -20px black;
+            transition: 0.2s;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .badge {
+            background: #1a1a1a;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            color: #ddd;
+            letter-spacing: 1px;
+            border: 0.5px solid #333;
+            margin-bottom: 14px;
+        }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(120deg, #fff, #b0b0b0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -1px;
+        }
+        .challenge-text {
+            background: linear-gradient(135deg, #ffd000, #ff8800);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+            font-size: 1rem;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 5px rgba(255,100,0,0.3);
+        }
+
+        /* Score + streak */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #0c0c0c;
+            padding: 12px 20px;
+            border-radius: 60px;
+            margin-bottom: 28px;
+            border: 1px solid #242424;
+        }
+        .score-box, .attempt-box {
+            text-align: center;
+        }
+        .stats-label {
+            font-size: 0.7rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+        .stats-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            line-height: 1;
+        }
+
+        /* Flag area */
+        .flag-container {
+            background: #030303;
+            border-radius: 36px;
+            padding: 20px;
+            margin-bottom: 24px;
+            text-align: center;
+            border: 1px solid #2a2a2a;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.5);
+        }
+        .flag-image {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            background: #000;
+            object-fit: contain;
+            width: auto;
+        }
+        .loading-flag {
+            padding: 50px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Input area */
+        .guess-area {
+            margin-bottom: 24px;
+        }
+        label {
+            display: block;
+            color: #ccc;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            margin-left: 8px;
+        }
+        .input-group {
+            display: flex;
+            gap: 12px;
+        }
+        input {
+            flex: 1;
+            background: #0e0e0e;
+            border: 1px solid #2a2a2a;
+            border-radius: 60px;
+            padding: 14px 20px;
+            color: #f5f5f5;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: 0.2s;
+        }
+        input:focus {
+            border-color: #ffaa33;
+            box-shadow: 0 0 0 2px rgba(255,170,51,0.2);
+        }
+        button {
+            background: #1f1f1f;
+            border: 1px solid #3a3a3a;
+            padding: 0 28px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #eee;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover:not(:disabled) {
+            background: #2f2f2f;
+            transform: scale(0.96);
+            border-color: #ffaa33;
+        }
+
+        /* Feedback */
+        .feedback {
+            background: #0c0c0c;
+            border-radius: 28px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            border-left: 5px solid #555;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        .feedback.correct {
+            border-left-color: #2ecc71;
+            background: #0f1f12;
+            color: #b9f6ca;
+        }
+        .feedback.wrong {
+            border-left-color: #e74c3c;
+            background: #1f1010;
+            color: #ffcdd2;
+        }
+
+        .next-btn {
+            width: 100%;
+            background: #252525;
+            border-color: #4a4a4a;
+            padding: 14px;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+        .next-btn:hover {
+            background: #363636;
+        }
+
+        footer {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 0.65rem;
+            color: #666;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        @keyframes fadePop {
+            from { opacity: 0; transform: scale(0.96);}
+            to { opacity: 1; transform: scale(1);}
+        }
+        .game-card {
+            animation: fadePop 0.35s ease;
+        }
+        .spin {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #aaa;
+            border-top: 2px solid #ffaa33;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .flag-image {
+            transition: 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <div class="header">
+        <div class="badge">🌍 FLAG QUIZ</div>
+        <h1>TEBAK BENDERA</h1>
+        <div class="challenge-text">⚡ UJI KEMAMPUAN LO KALO BISA! ⚡</div>
+        <div style="font-size: 0.7rem; color:#555; margin-top: 8px;">tebak negara / wilayah dari gambar bendera</div>
+    </div>
+
+    <div class="stats">
+        <div class="score-box">
+            <div class="stats-label">🏆 SKOR</div>
+            <div class="stats-value" id="scoreValue">0</div>
+        </div>
+        <div class="attempt-box">
+            <div class="stats-label">🎯 SOAL KE-</div>
+            <div class="stats-value" id="questionCount">1</div>
+        </div>
+    </div>
+
+    <div class="flag-container" id="flagContainer">
+        <div class="loading-flag">🎌 Memuat bendera... <span class="spin"></span></div>
+    </div>
+
+    <div class="guess-area">
+        <label>✏️ Ketik nama negara / wilayah</label>
+        <div class="input-group">
+            <input type="text" id="answerInput" placeholder="Contoh: Indonesia, Jepang, Réunion..." autocomplete="off">
+            <button id="submitBtn">✔️ TEBAK</button>
+        </div>
+    </div>
+
+    <div class="feedback" id="feedbackMsg">
+        💡 Masukkan jawabanmu, lalu klik TEBAK!
+    </div>
+
+    <button class="next-btn" id="nextBtn">🎲 NEXT BENDERA →</button>
+    <footer>API by Lana X · Tebak Bendera - Tantangan sejati</footer>
+</div>
+
+<script>
+    const API_URL = "https://api.sxtream.my.id/games/tebakbendera";
+    
+    let currentFlagUrl = "";
+    let currentAnswer = "";
+    let currentQuestionId = 0;
+    let score = 0;
+    let questionCounter = 0;
+    let isWaiting = false;
+    
+    // DOM elements
+    const flagContainer = document.getElementById("flagContainer");
+    const answerInput = document.getElementById("answerInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const feedbackMsg = document.getElementById("feedbackMsg");
+    const scoreValueEl = document.getElementById("scoreValue");
+    const questionCountEl = document.getElementById("questionCount");
+    
+    function normalizeString(str) {
+        return str.toLowerCase().trim()
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // hapus aksen
+            .replace(/[^\w\s]/g, '');
+    }
+    
+    function updateUI() {
+        scoreValueEl.textContent = score;
+        questionCountEl.textContent = questionCounter;
+    }
+    
+    function setLoading(loading) {
+        isWaiting = loading;
+        if (loading) {
+            submitBtn.disabled = true;
+            nextBtn.disabled = true;
+            answerInput.disabled = true;
+        } else {
+            submitBtn.disabled = false;
+            nextBtn.disabled = false;
+            answerInput.disabled = false;
+            answerInput.focus();
+        }
+    }
+    
+    function showFeedback(msg, isCorrect = null) {
+        feedbackMsg.textContent = msg;
+        feedbackMsg.classList.remove("correct", "wrong");
+        if (isCorrect === true) feedbackMsg.classList.add("correct");
+        else if (isCorrect === false) feedbackMsg.classList.add("wrong");
+    }
+    
+    // Render bendera
+    function renderFlag(url) {
+        flagContainer.innerHTML = `<img class="flag-image" src="${url}" alt="Bendera" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'loading-flag\\'>⚠️ Gagal muat gambar bendera<br><span style=\\'font-size:12px\\'>Coba next bendera</span></div>';">`;
+    }
+    
+    // Ambil data dari API
+    async function fetchNewFlag() {
+        setLoading(true);
+        showFeedback("🔄 Mengambil bendera baru... Tantangan siap menanti!");
+        flagContainer.innerHTML = `<div class="loading-flag">🎌 Loading bendera <span class="spin"></span></div>`;
+        
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 12000);
+            const response = await fetch(API_URL, {
+                method: "GET",
+                signal: controller.signal,
+                headers: { "Accept": "application/json" }
+            });
+            clearTimeout(timeoutId);
+            
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            
+            const data = await response.json();
+            // struktur: { status:200, img, jawaban }
+            if (data && data.img && data.jawaban) {
+                currentFlagUrl = data.img;
+                currentAnswer = data.jawaban;
+                questionCounter++;
+                updateUI();
+                renderFlag(currentFlagUrl);
+                showFeedback(`✨ Bendera baru! Tebak negara/wilayah ini. "UJI KEMAMPUAN LO KALO BISA" ✨`);
+                answerInput.value = "";
+                answerInput.focus();
+            } else {
+                throw new Error("Format API tidak sesuai");
+            }
+        } catch (err) {
+            console.error(err);
+            let errMsg = "Gagal ambil bendera. ";
+            if (err.name === "AbortError") errMsg += "Timeout, coba next lagi.";
+            else errMsg += err.message;
+            flagContainer.innerHTML = `<div class="loading-flag">⚠️ ${errMsg}<br>Tekan NEXT untuk mencoba lagi</div>`;
+            showFeedback(`❌ ${errMsg}`, false);
+            currentAnswer = "";
+        } finally {
+            setLoading(false);
+        }
+    }
+    
+    // Cek jawaban
+    function checkAnswer() {
+        if (!currentAnswer || !currentFlagUrl) {
+            showFeedback("❓ Belum ada bendera! Klik 'NEXT BENDERA' dulu.", false);
+            return;
+        }
+        
+        const userAnswer = answerInput.value.trim();
+        if (userAnswer === "") {
+            showFeedback("✏️ Masukkan tebakan namanya dulu!", false);
+            return;
+        }
+        
+        const normalizedUser = normalizeString(userAnswer);
+        const normalizedCorrect = normalizeString(currentAnswer);
+        
+        if (normalizedUser === normalizedCorrect) {
+            // Jawaban benar
+            score++;
+            updateUI();
+            showFeedback(`✅ SELAMAT! Jawaban benar: "${currentAnswer}". +1 poin. Kamu hebat! 🎉`, true);
+            // Auto next biar seru
+            setTimeout(() => {
+                fetchNewFlag();
+            }, 1500);
+            submitBtn.disabled = true;
+            setTimeout(() => { if (!isWaiting) submitBtn.disabled = false; }, 1400);
+        } else {
+            showFeedback(`❌ SALAH! Jawabannya adalah "${currentAnswer}". Jangan menyerah, coba lagi di bendera berikutnya. "UJI KEMAMPUAN LO KALO BISA"`, false);
+            // tetap beri kesempatan, tapi ga auto next
+            answerInput.value = "";
+            answerInput.focus();
+        }
+    }
+    
+    // Event listeners
+    submitBtn.addEventListener("click", checkAnswer);
+    nextBtn.addEventListener("click", () => {
+        if (isWaiting) return;
+        fetchNewFlag();
+    });
+    
+    answerInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !isWaiting && !submitBtn.disabled) {
+            e.preventDefault();
+            checkAnswer();
+        }
+    });
+    
+    // Mulai game
+    fetchNewFlag();
+</script>
+</body>
+</html>
